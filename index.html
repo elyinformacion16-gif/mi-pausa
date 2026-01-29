@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paseos Conscientes Madrid - Piloto</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;500&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: #fdfcfb;
+            min-height: 100vh;
+            margin: 0;
+            color: #4a4a4a;
+        }
+        .park-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid #e5e7eb;
+        }
+        .park-card:hover {
+            transform: translateY(-5px);
+            border-color: #7c9473;
+            background: #f7f9f6;
+        }
+        .step-active {
+            border-left: 4px solid #7c9473;
+            padding-left: 1rem;
+            margin-bottom: 2rem;
+        }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .breathing-circle {
+            animation: pulse-soft 4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-stone-50">
+
+    <!-- Navegación -->
+    <nav class="glass-nav p-4 border-b border-stone-200 flex justify-between items-center">
+        <span class="text-stone-700 font-light italic" style="font-family: 'Playfair Display', serif;">Tu Pausa en Madrid</span>
+        <button onclick="location.reload()" class="text-xs uppercase tracking-widest text-stone-400">Reiniciar</button>
+    </nav>
+
+    <div id="app" class="max-w-md mx-auto p-6 pb-24">
+
+        <!-- PANTALLA 1: Selección de Parque -->
+        <div id="step-1" class="space-y-6">
+            <header class="text-center py-8">
+                <h1 class="text-3xl text-stone-800 mb-2" style="font-family: 'Playfair Display', serif;">Elige tu refugio hoy</h1>
+                <p class="text-stone-500">¿En qué parque de Madrid te encuentras?</p>
+            </header>
+
+            <div onclick="startWalk('El Retiro')" class="park-card p-6 rounded-2xl bg-white shadow-sm">
+                <h3 class="text-xl font-medium text-stone-700">El Retiro</h3>
+                <p class="text-sm text-stone-500">Ideal para conectar con la historia y el silencio entre árboles.</p>
+            </div>
+
+            <div onclick="startWalk('Madrid Río')" class="park-card p-6 rounded-2xl bg-white shadow-sm">
+                <h3 class="text-xl font-medium text-stone-700">Madrid Río</h3>
+                <p class="text-sm text-stone-500">Perfecto para fluir con el agua y el espacio abierto.</p>
+            </div>
+
+            <div onclick="startWalk('Casa de Campo')" class="park-card p-6 rounded-2xl bg-white shadow-sm">
+                <h3 class="text-xl font-medium text-stone-700">Casa de Campo</h3>
+                <p class="text-sm text-stone-500">Para una desconexión total y contacto con la tierra.</p>
+            </div>
+        </div>
+
+        <!-- PANTALLA 2: Guía del Paseo -->
+        <div id="step-2" class="hidden">
+            <div class="mb-8">
+                <span id="selected-park" class="inline-block px-3 py-1 bg-stone-200 text-stone-600 rounded-full text-xs mb-2"></span>
+                <h2 class="text-2xl text-stone-800 italic" style="font-family: 'Playfair Display', serif;">Tu Paseo de 60 Minutos</h2>
+            </div>
+
+            <div class="space-y-12">
+                <div class="step-active">
+                    <span class="text-xs font-bold text-stone-400 uppercase">0-15 min: Llegada</span>
+                    <h4 class="text-lg font-medium text-stone-700">Aclimatación y Pies</h4>
+                    <p class="text-stone-600 text-sm mt-2">Camina más lento de lo habitual. Siente cómo el talón, la planta y los dedos tocan el suelo de Madrid. No busques un destino, solo siente el contacto.</p>
+                </div>
+
+                <div class="opacity-50" id="phase-2">
+                    <span class="text-xs font-bold text-stone-400 uppercase">15-40 min: Sentidos</span>
+                    <h4 class="text-lg font-medium text-stone-700">La Escucha Activa</h4>
+                    <p class="text-stone-600 text-sm mt-2">Identifica 3 sonidos lejanos y 3 sonidos cercanos. ¿Oyes el agua, los pájaros o el viento en las hojas?</p>
+                </div>
+
+                <div class="opacity-50" id="phase-3">
+                    <span class="text-xs font-bold text-stone-400 uppercase">40-60 min: Gratitud</span>
+                    <h4 class="text-lg font-medium text-stone-700">Contemplación</h4>
+                    <p class="text-stone-600 text-sm mt-2">Busca algo que te parezca hermoso y quédate mirándolo 2 minutos. Dale las gracias a ese árbol o a esa luz por estar ahí para ti.</p>
+                </div>
+            </div>
+
+            <div class="mt-12 p-6 bg-stone-100 rounded-2xl border border-stone-200 text-center">
+                <p class="text-xs text-stone-500 mb-4 italic">¿Tu mente se ha ido al trabajo o a la lista de la compra?</p>
+                <button onclick="showAnchor()" class="bg-white border border-stone-300 text-stone-700 px-6 py-2 rounded-full text-sm shadow-sm">Botón de Anclaje</button>
+            </div>
+            
+            <button onclick="finishWalk()" class="w-full mt-8 bg-stone-700 text-white py-4 rounded-xl shadow-lg">He terminado mi paseo</button>
+        </div>
+
+        <!-- PANTALLA 3: Cierre y Registro -->
+        <div id="step-3" class="hidden text-center py-12">
+            <div class="mb-6 flex justify-center">
+                <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center breathing-circle">
+                    <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                </div>
+            </div>
+            <h2 class="text-3xl text-stone-800 mb-4" style="font-family: 'Playfair Display', serif;">Misión Cumplida</h2>
+            <p class="text-stone-600 mb-8">Has regalado a tu cuerpo y mente 60 minutos de presencia. Esto es el inicio del cambio.</p>
+            
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-100 text-left mb-8">
+                <h4 class="text-sm font-bold text-stone-400 uppercase mb-2">Prueba Piloto Febrero</h4>
+                <p class="text-stone-700 mb-4">¿Te gustaría hacer estos paseos en grupo conmigo y otras mujeres como tú?</p>
+                <!-- Recuerda cambiar el número 34600000000 por tu número real -->
+                <a href="https://wa.me/34600000000?text=Hola!%20He%20terminado%20mi%20paseo%20consciente%20y%20me%20gustaría%20saber%20más%20del%20grupo%20de%20febrero" target="_blank" class="block w-full text-center bg-stone-800 text-white py-3 rounded-lg font-medium">Quiero info del grupo</a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modal de Anclaje -->
+    <div id="anchor-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm hidden flex items-center justify-center p-6 z-[100]">
+        <div class="bg-white p-8 rounded-3xl max-w-sm w-full text-center">
+            <h3 class="text-xl mb-4 italic" style="font-family: 'Playfair Display', serif;">Vuelve aquí...</h3>
+            <p class="text-stone-600 text-sm mb-6">Busca algo de color <strong>azul</strong> a tu alrededor. Tócalo si puedes o descríbelo mentalmente. Respira hondo una vez.</p>
+            <button onclick="hideAnchor()" class="text-stone-400 text-xs uppercase tracking-widest">Ya estoy de vuelta</button>
+        </div>
+    </div>
+
+    <script>
+        function startWalk(park) {
+            document.getElementById('selected-park').innerText = park;
+            document.getElementById('step-1').classList.add('hidden');
+            document.getElementById('step-2').classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        function showAnchor() {
+            document.getElementById('anchor-modal').classList.remove('hidden');
+        }
+
+        function hideAnchor() {
+            document.getElementById('anchor-modal').classList.add('hidden');
+        }
+
+        function finishWalk() {
+            document.getElementById('step-2').classList.add('hidden');
+            document.getElementById('step-3').classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        // Activación visual de fases para el prototipo
+        setTimeout(() => {
+            const ph2 = document.getElementById('phase-2');
+            if(ph2) ph2.classList.remove('opacity-50');
+        }, 5000); 
+    </script>
+</body>
+</html>
